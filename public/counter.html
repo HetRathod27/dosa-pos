@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Counter — Only Dosa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1814;
+    --card: #221f1a;
+    --border: #2e2a23;
+    --accent: #f5a623;
+    --accent2: #e05c2a;
+    --green: #4caf7d;
+    --red: #e05c5c;
+    --text: #f0ebe2;
+    --muted: #7a7060;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--accent); }
+  .logo span { color: var(--accent2); }
+  .page-label { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .header-right { display: flex; gap: 16px; align-items: center; }
+  .lang-toggle { background: var(--card); border: 1px solid var(--border); padding: 4px 2px; border-radius: 6px; display: flex; }
+  .lang-btn { background: transparent; border: none; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); border-radius: 4px; }
+  .lang-btn.active { background: var(--accent); color: #000; }
+  .tab-btn { background: transparent; border: 1px solid var(--border); padding: 8px 16px; border-radius: 6px; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+  .tab-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+  /* ── Lookup section ── */
+  .lookup-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .lookup-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--muted); margin-bottom: 16px; }
+  .lookup-row { display: flex; gap: 12px; align-items: center; }
+  .table-input {
+    flex: 0 0 140px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .table-input:focus { border-color: var(--accent); }
+  .bill-input {
+    flex: 0 0 160px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--accent);
+    outline: none;
+  }
+  .fetch-btn, .reprint-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    color: #000;
+    padding: 12px 24px;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+  .fetch-btn:hover { background: #f0b840; }
+  .reprint-btn { background: var(--accent2); }
+  .reprint-btn:hover { background: #e87060; }
+
+  .quick-tables { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .quick-table-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.12s;
+  }
+  .quick-table-btn.occupied { border-color: var(--accent2); color: var(--accent2); }
+  .quick-table-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Bill section ── */
+  #billSection { display: none; margin-bottom: 24px; }
+  #billSection.show { display: block; }
+
+  .bill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .bill-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: #16140f;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .bill-left { }
+  .bill-center { text-align: center; }
+  .bill-right { text-align: right; }
+  .bill-table { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--accent); letter-spacing: 2px; }
+  .bill-serial { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); }
+  .bill-serial-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .bill-time { font-size: 13px; color: var(--muted); }
+
+  table.items-table { width: 100%; border-collapse: collapse; }
+  .items-table thead { background: #16140f; }
+  .items-table th {
+    padding: 12px 24px;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .items-table th:last-child { text-align: right; }
+  .items-table td {
+    padding: 12px 24px;
+    font-size: 14px;
+    border-bottom: 1px solid #1e1c17;
+  }
+  .items-table tr:last-child td { border-bottom: none; }
+  .item-name { font-weight: 500; }
+  .item-modifier { font-size: 12px; color: var(--accent); margin-left: 4px; }
+  .item-qty { text-align: center; }
+  .item-price { text-align: right; }
+
+  .bill-totals {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: #16140f;
+  }
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .total-row.grand {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .bill-actions {
+    display: flex;
+    gap: 12px;
+    padding: 18px 24px;
+  }
+  .action-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+  .print-btn { background: var(--surface); border: 2px solid var(--accent); color: var(--accent); }
+  .print-btn:hover { background: var(--accent); color: #000; }
+  .close-btn { background: var(--green); color: #000; }
+  .close-btn:hover { background: #5dc989; }
+
+  .error-msg {
+    background: #1f1010;
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin-top: 12px;
+    display: none;
+    font-size: 13px;
+  }
+
+  /* ── EOD Report ── */
+  #eodSection { display: none; }
+  #eodSection.show { display: block; }
+
+  .eod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .eod-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+  }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: var(--accent); }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 8px; text-transform: uppercase; letter-spacing: 1px; }
+
+  .eod-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .eod-card-title { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; color: var(--muted); margin-bottom: 16px; }
+  .eod-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .eod-list-item:last-child { border-bottom: none; }
+  .eod-item-qty { color: var(--accent); font-weight: 600; }
+  .eod-item-amount { color: var(--text); font-weight: 600; }
+
+  /* ── Print styles ── */
+  @media print {
+    * { margin: 0; padding: 0; line-height: 1.4; }
+    body { background: #fff; color: #000; font-family: monospace, 'Courier New'; }
+    
+    header, .lookup-section, .bill-actions, main > :not(#billSection), .tab-btn, .lang-toggle { display: none !important; }
+    #billSection { display: block !important; margin: 0 !important; padding: 0 !important; }
+    main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+    
+    .bill-card {
+      border: none !important;
+      box-shadow: none !important;
+      background: #fff !important;
+      width: 80mm;
+      margin: 0 auto;
+      padding: 0;
+    }
+    
+    /* Thermal printer optimized layout */
+    @page {
+      size: 80mm auto;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .bill-header {
+      background: #fff !important;
+      border: none !important;
+      padding: 3mm 3mm !important;
+      display: block !important;
+      grid-template-columns: none !important;
+      gap: 0 !important;
+      text-align: center;
+      border-bottom: 1px dashed #000;
+    }
+    
+    .bill-left, .bill-center, .bill-right {
+      text-align: center !important;
+      margin: 0 !important;
+    }
+    
+    .bill-table {
+      font-family: monospace !important;
+      font-size: 16pt !important;
+      letter-spacing: 1px !important;
+      margin: 2mm 0 !important;
+    }
+    
+    .bill-serial {
+      font-family: monospace !important;
+      font-size: 14pt !important;
+      margin: 1mm 0 !important;
+    }
+    
+    .bill-serial-label, .bill-time, .bill-typeLabel, .billDateLabel {
+      font-size: 8pt !important;
+      margin: 0.5mm 0 !important;
+    }
+    
+    table.items-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      font-size: 10pt !important;
+      margin: 2mm 0 !important;
+      table-layout: fixed;
+    }
+    
+    .items-table thead {
+      background: #fff !important;
+      border: none !important;
+    }
+    
+    .items-table th {
+      padding: 2mm 2mm !important;
+      text-align: left !important;
+      font-size: 8pt !important;
+      border: none !important;
+      border-bottom: 1px dashed #000 !important;
+      font-weight: bold;
+    }
+    
+    .items-table th:last-child {
+      text-align: right !important;
+    }
+    
+    .items-table tbody tr {
+      border: none !important;
+      page-break-inside: avoid;
+    }
+    
+    .items-table td {
+      padding: 2mm 2mm !important;
+      border: none !important;
+      text-align: left !important;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    
+    .items-table td:last-child {
+      text-align: right !important;
+    }
+    
+    .item-qty { 
+      width: 12mm !important;
+      text-align: center !important;
+      font-weight: bold;
+    }
+    
+    .item-price {
+      width: 18mm !important;
+      text-align: right !important;
+      font-weight: bold;
+    }
+    
+    .item-modifier {
+      display: block;
+      font-size: 8pt;
+      color: #555;
+      margin-top: 1mm;
+    }
+    
+    .bill-totals {
+      background: #fff !important;
+      border: none !important;
+      padding: 2mm 3mm !important;
+      margin: 2mm 0 0 0 !important;
+      border-top: 1px dashed #000;
+      border-bottom: 1px dashed #000;
+    }
+    
+    .total-row {
+      display: flex !important;
+      justify-content: space-between !important;
+      font-size: 10pt !important;
+      padding: 1.5mm 0 !important;
+    }
+    
+    .total-row.grand {
+      font-weight: bold !important;
+      font-size: 12pt !important;
+      padding: 2mm 0 !important;
+    }
+    
+    .bill-footer {
+      text-align: center;
+      font-size: 8pt;
+      padding: 3mm !important;
+      margin-top: 2mm;
+    }
+    
+    .bill-actions {
+      display: none !important;
+    }
+    
+    /* Prevent unnecessary page breaks */
+    .bill-card, .items-table, .bill-header, .bill-totals {
+      page-break-inside: avoid;
+    }
+  }
+
+  .hidden { display: none !important; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Only <span>Dosa</span></div>
+    <div class="page-label" id="pageLabel">Billing Counter</div>
+  </div>
+  <div class="header-right">
+    <div class="lang-toggle">
+      <button class="lang-btn" id="langEn" onclick="setLanguage('en')">English</button>
+      <button class="lang-btn" id="langGu" onclick="setLanguage('gu')">ગુજરાતી</button>
+    </div>
+    <button class="tab-btn active" id="tabBill" onclick="showTab('bill', this)">📄 Bill</button>
+    <button class="tab-btn" id="tabEod" onclick="showTab('eod', this)">📊 EOD Report</button>
+  </div>
+</header>
+
+<main>
+  <!-- ── Bill Lookup ── -->
+  <div class="lookup-section" id="billTab">
+    <div class="lookup-title" id="lookupTitle">Get Bill</div>
+    <div class="lookup-row">
+      <input type="number" class="table-input" id="tableInput" placeholder="4" min="1" max="16"
+        onkeydown="if(event.key==='Enter') fetchBill()">
+      <button class="fetch-btn" id="fetchBtn" onclick="fetchBill()">Get Bill</button>
+    </div>
+    <div style="margin-top: 16px;">
+      <div style="font-size: 12px; color: var(--muted); margin-bottom: 8px;" id="reprintHint">Or Reprint by Bill #</div>
+      <div class="lookup-row">
+        <input type="number" class="bill-input" id="billInput" placeholder="e.g., 42"
+          onkeydown="if(event.key==='Enter') reprintBill()">
+        <button class="reprint-btn" id="reprintBtn" onclick="reprintBill()">Reprint</button>
+      </div>
+    </div>
+    <div class="quick-tables" id="quickTables"></div>
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- ── Bill Display ── -->
+  <div id="billSection">
+    <div class="bill-card">
+      <div class="bill-header">
+        <div class="bill-left">
+          <div id="billTableTitle" class="bill-table">4</div>
+          <div style="font-size: 13px; color: var(--muted);" id="billTypeLabel">Table Order</div>
+        </div>
+        <div class="bill-center">
+          <div class="bill-serial-label" id="billSerialLabel">Bill #</div>
+          <div class="bill-serial" id="billSerialNum">—</div>
+        </div>
+        <div class="bill-right">
+          <div class="bill-time" id="billTime"></div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 4px;" id="billDateLabel">Date & Time</div>
+        </div>
+      </div>
+
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th class="item-qty" id="qtyCol">Qty</th>
+            <th class="item-price" id="priceCol">Price</th>
+          </tr>
+        </thead>
+        <tbody id="billItems">
+          <tr><td colspan="3" style="text-align: center; color: var(--muted);">Loading...</td></tr>
+        </tbody>
+      </table>
+
+      <div class="bill-totals">
+        <div class="total-row"><span id="subtotalLabel">Subtotal</span><span id="billSubtotal">₹0</span></div>
+        <div class="total-row grand"><span id="totalLabel">Total</span><span id="billTotal">₹0</span></div>
+      </div>
+
+      <div class="bill-actions">
+        <button class="action-btn print-btn" id="printBtn" onclick="printBill()">🖨️ Print</button>
+        <button class="action-btn close-btn" id="closeBtn" onclick="closeBill()">✓ Close Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EOD Report ── -->
+  <div id="eodSection">
+    <div class="eod-grid">
+      <div class="eod-stat">
+        <div class="stat-value" id="eodTotal">₹0</div>
+        <div class="stat-label" id="totalRevenueLabel">Total Revenue</div>
+      </div>
+      <div class="eod-stat">
+        <div class="stat-value" id="eodBills">0</div>
+        <div class="stat-label" id="billsLabel">Bills</div>
+      </div>
+      <div class="eod-stat">
+        <div class="stat-value" id="eodAvgBill">₹0</div>
+        <div class="stat-label" id="avgBillLabel">Avg Bill</div>
+      </div>
+    </div>
+
+    <div class="eod-card">
+      <div class="eod-card-title" id="itemWiseLabel">Item-wise Sales</div>
+      <div id="eodItemWise"></div>
+    </div>
+
+    <div class="eod-card">
+      <div class="eod-card-title" id="tableWiseLabel">Table-wise Sales</div>
+      <div id="eodTableWise"></div>
+    </div>
+
+    <button class="action-btn" id="refreshReportBtn" style="background: var(--accent); color: #000; width: 100%; margin-top: 16px;" onclick="loadEODReport()">
+      🔄 Refresh Report
+    </button>
+  </div>
+</main>
+
+<script>
+  const LANG = {
+    en: {
+      pageLabel: 'Billing Counter', tabBill: '📄 Bill', tabEod: '📊 EOD Report',
+      lookupTitle: 'Get Bill', fetchBtn: 'Get Bill', reprintHint: 'Or Reprint by Bill #', reprintBtn: 'Reprint',
+      billTypeLabel: 'Table Order', billSerialLabel: 'Bill #', billDateLabel: 'Date & Time', qtyCol: 'Qty', priceCol: 'Price',
+      subtotalLabel: 'Subtotal', totalLabel: 'Total', printBtn: '🖨️ Print', closeBtn: '✓ Close Bill',
+      totalRevenueLabel: 'Total Revenue', billsLabel: 'Bills', avgBillLabel: 'Avg Bill', itemWiseLabel: 'Item-wise Sales', tableWiseLabel: 'Table-wise Sales',
+      refreshReportBtn: '🔄 Refresh Report', invalidTable: 'Invalid table number (1-16)', noActive: 'No active order for this table',
+      invalidBill: 'Invalid bill number', billNotFound: 'Bill not found', parcel: 'Parcel', table: 'Table',
+      closeConfirm: 'Close this bill?', closed: 'Bill closed!', loadError: 'Error loading report:'
+    },
+    gu: {
+      pageLabel: 'બિલિંગ કાઉન્ટર', tabBill: '📄 બિલ', tabEod: '📊 દૈનિક રિપોર્ટ',
+      lookupTitle: 'બિલ મેળવો', fetchBtn: 'બિલ મેળવો', reprintHint: 'અથવા બિલ નંબરથી રીપ્રિન્ટ', reprintBtn: 'રીપ્રિન્ટ',
+      billTypeLabel: 'ટેબલ ઓર્ડર', billSerialLabel: 'બિલ #', billDateLabel: 'તારીખ અને સમય', qtyCol: 'જથ્થો', priceCol: 'કિંમત',
+      subtotalLabel: 'કુલ', totalLabel: 'કુલ રકમ', printBtn: '🖨️ પ્રિન્ટ', closeBtn: '✓ બિલ બંધ કરો',
+      totalRevenueLabel: 'કુલ આવક', billsLabel: 'બિલ્સ', avgBillLabel: 'સરેરાશ બિલ', itemWiseLabel: 'આઇટમ મુજબ વેચાણ', tableWiseLabel: 'ટેબલ મુજબ વેચાણ',
+      refreshReportBtn: '🔄 રિપોર્ટ રિફ્રેશ', invalidTable: 'અમાન્ય ટેબલ નંબર (1-16)', noActive: 'આ ટેબલ માટે કોઈ સક્રિય ઓર્ડર નથી',
+      invalidBill: 'અમાન્ય બિલ નંબર', billNotFound: 'બિલ મળ્યું નથી', parcel: 'પાર્સલ', table: 'ટેબલ',
+      closeConfirm: 'આ બિલ બંધ કરવું?', closed: 'બિલ બંધ થયું!', loadError: 'રિપોર્ટ લોડ કરવામાં ભૂલ:'
+    }
+  };
+
+  let lang = localStorage.getItem('pos_lang') || 'en';
+  function t(key) { return (LANG[lang] && LANG[lang][key]) || key; }
+
+  let currentBill = null;
+  let tables = [];
+
+  function setLanguage(nextLang) {
+    lang = nextLang;
+    localStorage.setItem('pos_lang', lang);
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    document.getElementById('langGu').classList.toggle('active', lang === 'gu');
+    applyLanguage();
+    renderQuickTables();
+    if (currentBill) renderBill();
+  }
+
+  function applyLanguage() {
+    const map = ['pageLabel','tabBill','tabEod','lookupTitle','fetchBtn','reprintHint','reprintBtn','billTypeLabel','billSerialLabel','billDateLabel','qtyCol','priceCol','subtotalLabel','totalLabel','printBtn','closeBtn','totalRevenueLabel','billsLabel','avgBillLabel','itemWiseLabel','tableWiseLabel','refreshReportBtn'];
+    map.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t(id);
+    });
+  }
+
+  async function init() {
+    setLanguage(lang);
+    await loadTables();
+    renderQuickTables();
+    setInterval(loadTables, 5000);
+  }
+
+  async function loadTables() {
+    const res = await fetch('/api/tables');
+    tables = await res.json();
+  }
+
+  function renderQuickTables() {
+    const occupied = tables.filter(table => table.status === 'occupied');
+    const html = occupied.map(table => `
+      <button class="quick-table-btn occupied" onclick="document.getElementById('tableInput').value=${table.id}; fetchBill()">
+        ${t('table')} ${table.id}
+      </button>
+    `).join('');
+    document.getElementById('quickTables').innerHTML = html;
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideError() {
+    document.getElementById('errorMsg').style.display = 'none';
+  }
+
+  async function fetchBill() {
+    const tableId = parseInt(document.getElementById('tableInput').value);
+    if (!tableId || tableId < 1 || tableId > 16) {
+      showError(t('invalidTable'));
+      return;
+    }
+
+    hideError();
+    try {
+      const res = await fetch(`/api/bill/${tableId}`);
+      if (!res.ok) throw new Error(t('noActive'));
+      currentBill = await res.json();
+      renderBill();
+      document.getElementById('billSection').classList.add('show');
+    } catch (e) {
+      showError(e.message);
+      document.getElementById('billSection').classList.remove('show');
+    }
+  }
+
+  async function reprintBill() {
+    const billSerial = parseInt(document.getElementById('billInput').value);
+    if (!billSerial || billSerial < 1) {
+      showError(t('invalidBill'));
+      return;
+    }
+
+    hideError();
+    try {
+      const res = await fetch(`/api/bill-reprint/${billSerial}`);
+      if (!res.ok) throw new Error(t('billNotFound'));
+      const data = await res.json();
+      currentBill = { ...data.history, items: data.items, table_id: data.order.table_id };
+      renderBill();
+      document.getElementById('billSection').classList.add('show');
+    } catch (e) {
+      showError(e.message);
+      document.getElementById('billSection').classList.remove('show');
+    }
+  }
+
+  function renderBill() {
+    if (!currentBill) return;
+
+    const items = currentBill.items || [];
+    const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+    // Display tables involved (supports merge/move scenarios)
+    let tableDisplay = currentBill.table_id ? `${t('table')} ${currentBill.table_id}` : t('parcel');
+    const tablesInvolved = currentBill.tables || currentBill.tables_involved;
+    if (tablesInvolved && tablesInvolved !== String(currentBill.table_id)) {
+      tableDisplay = `${t('table')}s: ${tablesInvolved}`;
+    }
+    document.getElementById('billTableTitle').textContent = tableDisplay;
+    document.getElementById('billSerialNum').textContent = currentBill.bill_serial || currentBill.order_id;
+    document.getElementById('billTime').textContent = new Date(currentBill.created_at || currentBill.bill_date).toLocaleString();
+
+    document.getElementById('billItems').innerHTML = items.map(item => `
+      <tr>
+        <td>
+          <span class="item-name">${item.name}</span>
+          ${item.modifier ? `<span class="item-modifier">${item.modifier}</span>` : ''}
+        </td>
+        <td class="item-qty">${item.qty}</td>
+        <td class="item-price">₹${(item.price * item.qty).toFixed(0)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('billSubtotal').textContent = `₹${subtotal.toFixed(0)}`;
+    document.getElementById('billTotal').textContent = `₹${subtotal.toFixed(0)}`;
+  }
+
+  function printBill() {
+    if (!currentBill) return;
+    window.print();
+  }
+
+  async function closeBill() {
+    if (!currentBill) return;
+    if (!confirm(t('closeConfirm'))) return;
+
+    try {
+      if (currentBill.table_id) {
+        await fetch(`/api/bill/${currentBill.table_id}/close`, { method: 'POST' });
+      } else {
+        await fetch(`/api/parcel-orders/${currentBill.id}/close`, { method: 'POST' });
+      }
+      alert(t('closed'));
+      document.getElementById('billSection').classList.remove('show');
+      document.getElementById('tableInput').value = '';
+      loadTables();
+    } catch (e) {
+      showError(e.message);
+    }
+  }
+
+  async function loadEODReport() {
+    try {
+      const res = await fetch('/api/eod-report');
+      const report = await res.json();
+
+      document.getElementById('eodTotal').textContent = `₹${report.totalRevenue}`;
+      document.getElementById('eodBills').textContent = report.billCount;
+      document.getElementById('eodAvgBill').textContent = `₹${(report.totalRevenue / report.billCount).toFixed(0)}`;
+
+      document.getElementById('eodItemWise').innerHTML = report.itemWiseSales.map(item => `
+        <div class="eod-list-item">
+          <span>${item.name}</span>
+          <div>
+            <span class="eod-item-qty">${item.qty}</span>
+            <span style="margin-left: 16px; color: var(--muted);">₹${item.amount.toFixed(0)}</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('eodTableWise').innerHTML = (report.tableWiseSales || []).map(row => `
+        <div class="eod-list-item">
+          <span>${t('table')} ${row.table_id}</span>
+          <div>
+            <span class="eod-item-qty">${row.bill_count}</span>
+            <span style="margin-left: 16px; color: var(--muted);">₹${row.total.toFixed(0)}</span>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      alert(`${t('loadError')} ${e.message}`);
+    }
+  }
+
+  function showTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    document.getElementById('billTab').classList.toggle('hidden', tab !== 'bill');
+    document.getElementById('billSection').classList.toggle('hidden', tab !== 'bill');
+    document.getElementById('eodSection').classList.toggle('hidden', tab !== 'eod');
+
+    if (tab === 'eod') {
+      loadEODReport();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitchen — Only Dosa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --card: #161410;
+    --border: #2a2620;
+    --accent: #f5a623;
+    --accent2: #e05c2a;
+    --green: #4caf7d;
+    --text: #f0ebe2;
+    --muted: #6a6050;
+    --new: #5b9cf6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #111008;
+    border-bottom: 3px solid var(--accent);
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 3px; color: var(--accent); }
+  .logo span { color: var(--accent2); }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  .lang-toggle { background: #1a1814; border: 1px solid var(--border); padding: 4px 2px; border-radius: 6px; display: flex; }
+  .lang-btn { background: transparent; border: none; padding: 6px 10px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); border-radius: 4px; }
+  .lang-btn.active { background: var(--accent); color: #000; }
+  .kitchen-tag { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 4px; color: var(--muted); }
+  .live { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: var(--green); letter-spacing: 1px; }
+  .dot { width: 9px; height: 9px; background: var(--green); border-radius: 50%; animation: pulse 1.4s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.4)} }
+  .order-count { font-family: 'Bebas Neue', sans-serif; font-size: 15px; color: var(--muted); letter-spacing: 1px; }
+  .order-count span { color: var(--accent); font-size: 20px; }
+
+  .empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: calc(100vh - 65px); gap: 16px; color: var(--muted);
+  }
+  .empty-icon { font-size: 80px; }
+  .empty-text { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 3px; }
+
+  main { padding: 18px 20px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .order-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    animation: popIn 0.25s ease;
+  }
+  .order-card.new-order { border-color: var(--new); }
+  @keyframes popIn { from{opacity:0;transform:scale(0.97)} to{opacity:1;transform:scale(1)} }
+
+  .card-top {
+    padding: 12px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid var(--border);
+    background: #111008;
+  }
+  .table-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px; line-height: 1;
+    color: var(--accent); letter-spacing: 1px;
+  }
+  .card-meta { text-align: right; }
+  .order-time { font-size: 22px; font-weight: 700; }
+  .order-time.warn  { color: var(--accent); }
+  .order-time.alert { color: #e05c5c; animation: blink 0.9s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .order-since { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .new-badge {
+    background: var(--new); color: #000;
+    font-family: 'Bebas Neue', sans-serif; font-size: 12px; letter-spacing: 1px;
+    padding: 2px 8px; border-radius: 4px; margin-top: 4px; display: inline-block;
+  }
+
+  .items { padding: 10px 14px; }
+  .item-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 0; border-bottom: 1px solid #1e1c17;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .item-row:hover { background: rgba(245, 166, 35, 0.1); border-radius: 6px; padding: 8px 6px; }
+  .item-row:last-child { border-bottom: none; }
+
+  .qty-bubble {
+    width: 42px; height: 42px;
+    background: var(--accent); color: #000;
+    font-family: 'Bebas Neue', sans-serif; font-size: 26px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; line-height: 1;
+  }
+  .qty-bubble.big { background: var(--accent2); color: #fff; }
+
+  .item-name { font-size: 20px; font-weight: 700; line-height: 1.2; flex: 1; }
+  .item-modifier { font-size: 12px; color: var(--accent); display: block; margin-top: 2px; }
+  .item-special { font-size: 12px; color: var(--new); display: block; margin-top: 2px; font-weight: 600; }
+
+  /* Modal */
+  .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 1000; }
+  .modal.show { display: flex; }
+  .modal-content { background: var(--card); border-radius: 16px; padding: 24px; max-width: 500px; width: 90%; border: 2px solid var(--accent); }
+  .modal-title { font-family: 'Bebas Neue'; font-size: 28px; color: var(--accent); margin-bottom: 16px; }
+  .modal-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 12px; margin-bottom: 6px; }
+  .modal-textarea { width: 100%; padding: 10px; background: #0a0a08; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'DM Sans'; resize: vertical; height: 80px; }
+  .modal-buttons { display: flex; gap: 12px; margin-top: 18px; }
+  .modal-btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .modal-btn-primary { background: var(--accent); color: #000; }
+  .modal-btn-primary:hover { background: #f0b840; }
+  .modal-btn-secondary { background: var(--border); color: var(--text); }
+  .modal-btn-secondary:hover { background: #3a3620; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Only <span>Dosa</span></div>
+  <div class="header-right">
+    <div class="lang-toggle">
+      <button class="lang-btn" id="langEn" onclick="setLanguage('en')">English</button>
+      <button class="lang-btn" id="langGu" onclick="setLanguage('gu')">ગુજરાતી</button>
+    </div>
+    <div class="kitchen-tag" id="kitchenTag">Kitchen</div>
+    <div class="order-count" id="activeLabel">Active: <span id="activeCount">0</span></div>
+    <div class="live"><div class="dot"></div>LIVE</div>
+  </div>
+</header>
+
+<div id="emptyState" class="empty">
+  <div class="empty-icon">🍽️</div>
+  <div class="empty-text" id="emptyText">No Orders — Kitchen is Clear</div>
+</div>
+
+<main id="main" style="display:none">
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- Special Instructions Modal -->
+<div id="instructionsModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-title" id="modalItemName">Masala Dosa</div>
+    <div class="modal-label" id="modalLabel">Special Instructions</div>
+    <textarea class="modal-textarea" id="modalTextarea" placeholder="e.g., no garlic (lasan), extra spicy, etc."></textarea>
+    <div class="modal-buttons">
+      <button class="modal-btn modal-btn-secondary" id="cancelBtn" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn modal-btn-primary" id="saveBtn" onclick="saveInstructions()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LANG = {
+    en: {
+      kitchen: 'Kitchen', active: 'Active', live: 'LIVE', empty: 'No Orders - Kitchen is Clear',
+      special: 'Special Instructions', cancel: 'Cancel', save: 'Save', table: 'TABLE', newOrder: 'NEW ORDER',
+      modalPlaceholder: 'e.g., no garlic (lasan), extra spicy, etc.', errorSave: 'Error saving instruction'
+    },
+    gu: {
+      kitchen: 'રસોડું', active: 'સક્રિય', live: 'લાઇવ', empty: 'કોઈ ઓર્ડર નથી - રસોડું ખાલી છે',
+      special: 'વિશેષ સૂચના', cancel: 'રદ કરો', save: 'સેવ કરો', table: 'ટેબલ', newOrder: 'નવો ઓર્ડર',
+      modalPlaceholder: 'જેમ કે લસણ વગર, વધારે તીખું, વગેરે', errorSave: 'સૂચના સેવ કરવામાં ભૂલ'
+    }
+  };
+
+  let lang = localStorage.getItem('pos_lang') || 'en';
+  function t(key) { return (LANG[lang] && LANG[lang][key]) || key; }
+
+  let orders = [];
+  let orderTimes = {};
+  let currentEditItem = null;
+
+  function setLanguage(nextLang) {
+    lang = nextLang;
+    localStorage.setItem('pos_lang', lang);
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    document.getElementById('langGu').classList.toggle('active', lang === 'gu');
+    applyLanguage();
+    render();
+  }
+
+  function applyLanguage() {
+    document.getElementById('kitchenTag').textContent = t('kitchen');
+    document.getElementById('activeLabel').innerHTML = `${t('active')}: <span id="activeCount">${orders.length}</span>`;
+    document.querySelector('.live').lastChild.textContent = t('live');
+    document.getElementById('emptyText').textContent = t('empty');
+    document.getElementById('modalLabel').textContent = t('special');
+    document.getElementById('modalTextarea').placeholder = t('modalPlaceholder');
+    document.getElementById('cancelBtn').textContent = t('cancel');
+    document.getElementById('saveBtn').textContent = t('save');
+  }
+
+  async function load() {
+    try {
+      const res = await fetch('/api/orders/active');
+      const newOrders = await res.json();
+      const newJSON = JSON.stringify(newOrders);
+
+      if (newJSON === lastOrdersJSON) return;
+      lastOrdersJSON = newJSON;
+      orders = newOrders;
+
+      orders.forEach(o => {
+        if (!orderTimes[o.id]) orderTimes[o.id] = Date.now();
+      });
+
+      render();
+    } catch(e) {}
+  }
+
+  function elapsed(orderId) {
+    const start = orderTimes[orderId] || Date.now();
+    const secs = Math.floor((Date.now() - start) / 1000);
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return { secs, display: `${m}:${s.toString().padStart(2,'0')}` };
+  }
+
+  function render() {
+    const empty = document.getElementById('emptyState');
+    const main  = document.getElementById('main');
+    document.getElementById('activeCount').textContent = orders.length;
+
+    if (orders.length === 0) {
+      empty.style.display = 'flex';
+      main.style.display  = 'none';
+      return;
+    }
+
+    empty.style.display = 'none';
+    main.style.display  = 'block';
+
+    document.getElementById('grid').innerHTML = orders.map(order => {
+      const { secs, display } = elapsed(order.id);
+      const timerClass = secs > 900 ? 'alert' : secs > 600 ? 'warn' : '';
+      const newOrder = orderTimes[order.id] && (Date.now() - orderTimes[order.id]) < 90000;
+
+      const itemMap = {};
+      order.items.forEach(i => {
+        const key = `${i.name}|${i.modifier}`;
+        itemMap[key] = { ...i, qty: (itemMap[key]?.qty || 0) + i.qty };
+      });
+
+      return `
+        <div class="order-card ${newOrder ? 'new-order' : ''}" data-id="${order.id}">
+          <div class="card-top">
+            <div>
+              <div class="table-num">${order.table_id}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px">${t('table')}</div>
+            </div>
+            <div class="card-meta">
+              <div class="order-time ${timerClass}">${display}</div>
+              <div class="order-since">
+                ${new Date(order.created_at).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+              </div>
+              ${newOrder ? `<div class="new-badge">${t('newOrder')}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="items">
+            ${order.items.map(item => `
+              <div class="item-row" onclick="openModal(${item.id}, '${item.name}', '${item.modifier}', '${(item.kitchen_special || '').replace(/'/g, "\\'")}')">
+                <div class="qty-bubble ${item.qty > 2 ? 'big' : ''}">${item.qty}</div>
+                <div>
+                  <div class="item-name">${item.name}</div>
+                  ${item.modifier ? `<div class="item-modifier">${item.modifier}</div>` : ''}
+                  ${item.kitchen_special ? `<div class="item-special">✓ ${item.kitchen_special}</div>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateTimers() {
+    document.querySelectorAll('.order-card').forEach(card => {
+      const orderId = card.getAttribute('data-id');
+      const timeEl = card.querySelector('.order-time');
+
+      if (!orderId || !timeEl) return;
+
+      const { secs, display } = elapsed(orderId);
+      timeEl.textContent = display;
+      timeEl.classList.remove('warn', 'alert');
+      if (secs > 900) timeEl.classList.add('alert');
+      else if (secs > 600) timeEl.classList.add('warn');
+    });
+  }
+
+  function openModal(itemId, itemName, modifier, specialNote) {
+    currentEditItem = itemId;
+    document.getElementById('modalItemName').textContent = `${itemName} ${modifier ? `(${modifier})` : ''}`;
+    document.getElementById('modalTextarea').value = specialNote;
+    document.getElementById('instructionsModal').classList.add('show');
+  }
+
+  function closeModal() {
+    document.getElementById('instructionsModal').classList.remove('show');
+    currentEditItem = null;
+  }
+
+  async function saveInstructions() {
+    if (!currentEditItem) return;
+    const note = document.getElementById('modalTextarea').value;
+
+    try {
+      await fetch(`/api/kitchen/instruction/${currentEditItem}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kitchen_special: note })
+      });
+      closeModal();
+      load();  // refresh
+    } catch (e) {
+      alert(t('errorSave'));
+    }
+  }
+
+  // Click to close modal
+  document.getElementById('instructionsModal').addEventListener('click', (e) => {
+    if (e.target.id === 'instructionsModal') closeModal();
+  });
+
+  let lastOrdersJSON = "";
+  setLanguage(lang);
+  setInterval(load, 5000);
+  setInterval(updateTimers, 1000);
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parcel Counter — Only Dosa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1814;
+    --card: #221f1a;
+    --border: #2e2a23;
+    --accent: #f5a623;
+    --accent2: #e05c2a;
+    --green: #4caf7d;
+    --red: #e05c5c;
+    --text: #f0ebe2;
+    --muted: #7a7060;
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--accent); }
+  .logo span { color: var(--accent2); }
+  .page-label { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .lang-toggle { background: var(--card); border: 1px solid var(--border); padding: 4px 2px; border-radius: 6px; display: flex; }
+  .lang-btn { background: transparent; border: none; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); border-radius: 4px; }
+  .lang-btn.active { background: var(--accent); color: #000; }
+
+  main { padding: 24px; max-width: 1200px; margin: 0 auto; }
+
+  /* ── Order view ── */
+  #viewParcelNew, #viewParcelBill { display: flex; gap: 20px; }
+  #viewParcelBill { display: none; }
+
+  .parcel-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .cat-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cat-tab {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .cat-tab.active, .cat-tab:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .menu-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .menu-item:hover { border-color: var(--accent); background: #2a2318; }
+  .menu-name { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .menu-price { font-size: 18px; font-weight: 600; color: var(--accent); }
+
+  .parcel-right {
+    width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; }
+  .item-count {
+    background: var(--accent);
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .items-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .item-name { flex: 1; font-size: 14px; }
+  .item-modifier { font-size: 11px; color: var(--accent); margin-left: 4px; }
+  .item-price { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .qty-controls { display: flex; align-items: center; gap: 6px; }
+  .qty-btn {
+    width: 26px; height: 26px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .qty-num { font-size: 15px; font-weight: 600; min-width: 18px; text-align: center; }
+
+  .panel-footer {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .total-row.big { font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 8px; }
+  .action-btn {
+    width: 100%;
+    margin-top: 14px;
+    padding: 14px;
+    background: var(--accent);
+    border: none;
+    border-radius: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: #000;
+    font-weight: 600;
+  }
+  .action-btn:hover { background: #f0b840; }
+  .action-btn:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  .back-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-bottom: 18px;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── Bill view ── */
+  #viewParcelBill {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .bill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .bill-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    background: #16140f;
+  }
+  .bill-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); letter-spacing: 1px; }
+  .bill-serial { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .bill-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .bill-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .bill-item:last-child { border-bottom: none; }
+
+  .bill-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: #16140f;
+  }
+  .bill-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .bill-actions {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-primary, .btn-secondary {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #f0b840; }
+  .btn-secondary { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #000;
+    padding: 12px 24px; border-radius: 8px;
+    font-weight: 600; font-size: 14px;
+    opacity: 0; transition: opacity 0.3s;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+  .toast.error { background: var(--red); color: #fff; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── 80mm Thermal Printer Print Styles ── */
+  @media print {
+    * { margin: 0; padding: 0; line-height: 1.4; }
+    body { background: #fff; color: #000; font-family: monospace, 'Courier New'; }
+    
+    header, .parcel-actions, main > :not(#viewParcelBill) { display: none !important; }
+    #viewParcelBill { display: block !important; margin: 0 !important; padding: 0 !important; }
+    main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+    
+    .bill-card {
+      border: none !important;
+      box-shadow: none !important;
+      background: #fff !important;
+      width: 80mm;
+      margin: 0 auto;
+      padding: 0;
+    }
+    
+    @page {
+      size: 80mm auto;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .bill-header {
+      background: #fff !important;
+      border: none !important;
+      padding: 3mm 3mm !important;
+      text-align: center;
+      border-bottom: 1px dashed #000;
+      margin: 0 !important;
+    }
+    
+    .bill-title {
+      font-family: monospace !important;
+      font-size: 16pt !important;
+      font-weight: bold !important;
+      margin: 2mm 0 !important;
+    }
+    
+    .bill-serial {
+      font-family: monospace !important;
+      font-size: 14pt !important;
+      margin: 1mm 0 !important;
+      font-weight: bold;
+    }
+    
+    .bill-serial-label, .bill-time, .bill-label {
+      font-size: 8pt !important;
+      margin: 0.5mm 0 !important;
+    }
+    
+    .parcel-items-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      font-size: 10pt !important;
+      margin: 2mm 0 !important;
+      table-layout: fixed;
+    }
+    
+    .parcel-items-table thead {
+      background: #fff !important;
+      border: none !important;
+    }
+    
+    .parcel-items-table th {
+      padding: 2mm 2mm !important;
+      text-align: left !important;
+      font-size: 8pt !important;
+      border: none !important;
+      border-bottom: 1px dashed #000 !important;
+      font-weight: bold;
+    }
+    
+    .parcel-items-table th:last-child {
+      text-align: right !important;
+    }
+    
+    .parcel-items-table td {
+      padding: 2mm 2mm !important;
+      border: none !important;
+      text-align: left !important;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    
+    .parcel-items-table td:last-child {
+      text-align: right !important;
+    }
+    
+    .item-qty { 
+      width: 12mm !important;
+      text-align: center !important;
+      font-weight: bold;
+    }
+    
+    .item-price {
+      width: 18mm !important;
+      text-align: right !important;
+      font-weight: bold;
+    }
+    
+    .item-modifier {
+      display: block;
+      font-size: 8pt;
+      color: #555;
+      margin-top: 1mm;
+    }
+    
+    .bill-totals {
+      background: #fff !important;
+      border: none !important;
+      padding: 2mm 3mm !important;
+      margin: 2mm 0 0 0 !important;
+      border-top: 1px dashed #000;
+      border-bottom: 1px dashed #000;
+    }
+    
+    .total-row {
+      display: flex !important;
+      justify-content: space-between !important;
+      font-size: 10pt !important;
+      padding: 1.5mm 0 !important;
+    }
+    
+    .total-row.grand {
+      font-weight: bold !important;
+      font-size: 12pt !important;
+      padding: 2mm 0 !important;
+    }
+    
+    .parcel-footer {
+      text-align: center;
+      font-size: 8pt;
+      padding: 3mm !important;
+      margin-top: 2mm;
+    }
+    
+    /* Prevent page breaks within components */
+    .bill-card, .parcel-items-table, .bill-header, .bill-totals {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Only <span>Dosa</span></div>
+    <div class="page-label" id="pageLabel">Parcel Counter</div>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn" id="langEn" onclick="setLanguage('en')">English</button>
+    <button class="lang-btn" id="langGu" onclick="setLanguage('gu')">ગુજરાતી</button>
+  </div>
+</header>
+
+<main>
+  <!-- New Parcel Order View -->
+  <div id="viewParcelNew">
+    <div class="parcel-left">
+      <button class="back-btn" onclick="goHome()" style="display:none;" id="backBtn">← Back to Counter</button>
+      <div>
+        <h2 id="createTitle" style="font-family: 'Bebas Neue'; font-size: 24px; color: var(--muted); margin-bottom: 16px; letter-spacing: 1px;">Create Parcel Order</h2>
+        <div class="cat-tabs" id="catTabs"></div>
+      </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <div class="parcel-right">
+      <div class="panel-header">
+        <div class="panel-title" id="panelTitle">Parcel Order</div>
+        <span class="item-count" id="itemCount">0</span>
+      </div>
+      <div class="items-list" id="itemsList">
+        <div style="color:var(--muted);font-size:13px;text-align:center;margin-top:40px;">No items yet.<br>Tap menu items to add.</div>
+      </div>
+      <div class="panel-footer">
+        <div class="total-row"><span id="subtotalLabel">Subtotal</span><span id="subtotal">₹0</span></div>
+        <div class="total-row big"><span id="totalLabel">Total</span><span id="total">₹0</span></div>
+        <button class="action-btn" id="createBtn" onclick="createParcelOrder()" disabled>CREATE ORDER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parcel Bill View -->
+  <div id="viewParcelBill">
+    <div class="bill-card">
+      <div class="bill-header">
+        <div class="bill-title" id="billTitle">Parcel Bill</div>
+        <div class="bill-serial" id="billInfo">Bill # — Ready to print</div>
+      </div>
+
+      <div class="bill-items" id="billItemsList"></div>
+
+      <div class="bill-footer">
+        <div class="bill-total">
+          <span id="billTotalLabel">Total</span>
+          <span id="billTotalAmount">₹0</span>
+        </div>
+        <div class="bill-actions">
+          <button class="btn-secondary" id="newOrderBtn" onclick="newParcelOrder()">New Order</button>
+          <button class="btn-primary" id="printBtn" onclick="printParcelBill()">🖨️ Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const LANG = {
+    en: {
+      pageLabel: 'Parcel Counter', back: '← Back to Counter', createTitle: 'Create Parcel Order', panelTitle: 'Parcel Order',
+      subtotalLabel: 'Subtotal', totalLabel: 'Total', createBtn: 'CREATE ORDER', billTitle: 'Parcel Bill', billTotalLabel: 'Total',
+      newOrderBtn: 'New Order', printBtn: '🖨️ Print', noItems: 'No items yet.<br>Tap menu items to add.', all: 'All',
+      selectModifier: 'Select modifier', createError: 'Error creating order', loadBillError: 'Error loading bill',
+      newParcelOrder: 'New parcel order', billText: 'Bill #'
+    },
+    gu: {
+      pageLabel: 'પાર્સલ કાઉન્ટર', back: '← કાઉન્ટર પર પાછા જાઓ', createTitle: 'પાર્સલ ઓર્ડર બનાવો', panelTitle: 'પાર્સલ ઓર્ડર',
+      subtotalLabel: 'કુલ', totalLabel: 'કુલ રકમ', createBtn: 'ઓર્ડર બનાવો', billTitle: 'પાર્સલ બિલ', billTotalLabel: 'કુલ રકમ',
+      newOrderBtn: 'નવો ઓર્ડર', printBtn: '🖨️ પ્રિન્ટ', noItems: 'હજુ કોઈ આઇટમ નથી.<br>ઉમેરવા માટે મેનુ પર ટૅપ કરો.', all: 'બધું',
+      selectModifier: 'મોડિફાયર પસંદ કરો', createError: 'ઓર્ડર બનાવવા ભૂલ', loadBillError: 'બિલ લોડ કરવામાં ભૂલ',
+      newParcelOrder: 'નવો પાર્સલ ઓર્ડર', billText: 'બિલ #'
+    }
+  };
+
+  let lang = localStorage.getItem('pos_lang') || 'en';
+  function t(key) { return (LANG[lang] && LANG[lang][key]) || key; }
+  function categoryLabel(cat) {
+    if (lang !== 'gu') return cat;
+    const map = { Dosa: 'ડોસા', Snacks: 'નાસ્તો', Drinks: 'પીણું', Rice: 'રાઇસ', Main: 'મેઇન', All: t('all') };
+    return map[cat] || cat;
+  }
+
+  let menu = [];
+  let modifiers = [];
+  let cart = {};
+  let activeCategory = 'All';
+  let currentParcelId = null;
+
+  function setLanguage(nextLang) {
+    lang = nextLang;
+    localStorage.setItem('pos_lang', lang);
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    document.getElementById('langGu').classList.toggle('active', lang === 'gu');
+    applyLanguage();
+    renderCategories();
+    renderCart();
+  }
+
+  function applyLanguage() {
+    ['pageLabel','back','createTitle','panelTitle','subtotalLabel','totalLabel','createBtn','billTitle','billTotalLabel','newOrderBtn','printBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t(id);
+    });
+  }
+
+  async function init() {
+    setLanguage(lang);
+    await loadMenu();
+    await loadModifiers();
+    renderCategories();
+  }
+
+  async function loadMenu() {
+    const res = await fetch('/api/menu');
+    menu = await res.json();
+  }
+
+  async function loadModifiers() {
+    const res = await fetch('/api/modifiers');
+    modifiers = await res.json();
+  }
+
+  function renderCategories() {
+    const cats = ['All', ...new Set(menu.map(m => m.category))];
+    activeCategory = 'All';
+    document.getElementById('catTabs').innerHTML = cats.map(c =>
+      `<button class="cat-tab ${c === 'All' ? 'active' : ''}" onclick="filterCat('${c}', this)">${categoryLabel(c)}</button>`
+    ).join('');
+    renderMenuGrid();
+  }
+
+  function filterCat(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMenuGrid();
+  }
+
+  function renderMenuGrid() {
+    const filtered = activeCategory === 'All' ? menu : menu.filter(m => m.category === activeCategory);
+    document.getElementById('menuGrid').innerHTML = filtered.map(m => `
+      <div class="menu-item" onclick="addToCart(${m.id})">
+        <div class="menu-name">${m.name}</div>
+        <div class="menu-price">₹${m.price}</div>
+      </div>
+    `).join('');
+  }
+
+  function addToCart(menuItemId) {
+    const item = menu.find(m => m.id === menuItemId);
+    if (!cart[menuItemId]) {
+      cart[menuItemId] = { name: item.name, price: item.price, qty: 1, modifier: '', note: '' };
+      if (item.category === 'Dosa') {
+        selectModifier(menuItemId, item.name);
+      }
+    } else {
+      cart[menuItemId].qty++;
+    }
+    renderCart();
+  }
+
+  function selectModifier(menuItemId, itemName) {
+    const modList = modifiers.map(m => m.name).join(' / ');
+    const mod = prompt(`${itemName}\n${t('selectModifier')}: ${modList}`, 'Medium');
+    if (mod) {
+      cart[menuItemId].modifier = mod;
+    }
+  }
+
+  function changeQty(menuItemId, delta) {
+    if (!cart[menuItemId]) return;
+    cart[menuItemId].qty += delta;
+    if (cart[menuItemId].qty <= 0) delete cart[menuItemId];
+    renderCart();
+  }
+
+  function renderCart() {
+    const items = Object.entries(cart);
+    const listEl = document.getElementById('itemsList');
+
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="color:var(--muted);font-size:13px;text-align:center;margin-top:40px;">${t('noItems')}</div>`;
+      document.getElementById('itemCount').textContent = '0';
+      document.getElementById('subtotal').textContent = '₹0';
+      document.getElementById('total').textContent = '₹0';
+      document.getElementById('createBtn').disabled = true;
+      return;
+    }
+
+    listEl.innerHTML = items.map(([id, item]) => `
+      <div class="item-row">
+        <div>
+          <div class="item-name">${item.name}</div>
+          ${item.modifier ? `<div class="item-modifier">${item.modifier}</div>` : ''}
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${id}, -1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${id}, 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    const subtotal = items.reduce((s, [, i]) => s + i.price * i.qty, 0);
+    document.getElementById('itemCount').textContent = items.reduce((s, [, i]) => s + i.qty, 0);
+    document.getElementById('subtotal').textContent = `₹${subtotal.toFixed(0)}`;
+    document.getElementById('total').textContent = `₹${subtotal.toFixed(0)}`;
+    document.getElementById('createBtn').disabled = false;
+  }
+
+  async function createParcelOrder() {
+    const items = Object.entries(cart).map(([id, item]) => ({
+      menu_item_id: parseInt(id),
+      name: item.name,
+      price: item.price,
+      qty: item.qty,
+      modifier: item.modifier,
+      note: item.note
+    }));
+
+    if (items.length === 0) return;
+
+    try {
+      const res = await fetch('/api/parcel-orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items })
+      });
+
+      const data = await res.json();
+      currentParcelId = data.id;
+      showParcelBill();
+    } catch (e) {
+      showToast(t('createError'), true);
+    }
+  }
+
+  async function showParcelBill() {
+    try {
+      const res = await fetch(`/api/parcel-bill/${currentParcelId}`);
+      const data = await res.json();
+
+      const items = data.items;
+      const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+
+      document.getElementById('billInfo').textContent = `${t('billText')} ${data.bill_serial}`;
+      document.getElementById('billItemsList').innerHTML = items.map(item => `
+        <div class="bill-item">
+          <span>${item.name} ${item.modifier ? `(${item.modifier})` : ''}</span>
+          <span>₹${(item.price * item.qty).toFixed(0)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('billTotalAmount').textContent = `₹${subtotal.toFixed(0)}`;
+
+      document.getElementById('viewParcelNew').style.display = 'none';
+      document.getElementById('viewParcelBill').style.display = 'flex';
+    } catch (e) {
+      showToast(t('loadBillError'), true);
+    }
+  }
+
+  function printParcelBill() {
+    window.print();
+  }
+
+  async function newParcelOrder() {
+    // Close current bill
+    try {
+      await fetch(`/api/parcel-orders/${currentParcelId}/close`, { method: 'POST' });
+    } catch (e) {}
+
+    // Reset
+    cart = {};
+    currentParcelId = null;
+    document.getElementById('viewParcelNew').style.display = 'flex';
+    document.getElementById('viewParcelBill').style.display = 'none';
+    renderCart();
+    showToast(t('newParcelOrder'));
+  }
+
+  function goHome() {
+    window.location.href = '/counter.html';
+  }
+
+  function showToast(msg, isError = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (isError ? ' error' : '');
+    setTimeout(() => t.className = 'toast', 2500);
+  }
+
+  init();
+</script>
+</body>
+</html>

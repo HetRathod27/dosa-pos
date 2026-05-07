@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Management — Only Dosa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c; --surface: #1a1814; --card: #221f1a; --border: #2e2a23;
+    --accent: #f5a623; --accent2: #e05c2a; --green: #4caf7d; --red: #e05c5c;
+    --text: #f0ebe2; --muted: #7a7060; --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; color: var(--accent); }
+  .logo span { color: var(--accent2); }
+  .page-label { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .lang-toggle { background: var(--card); border: 1px solid var(--border); padding: 4px 2px; border-radius: 6px; display: flex; }
+  .lang-btn { background: transparent; border: none; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); border-radius: 4px; }
+  .lang-btn.active { background: var(--accent); color: #000; }
+
+  main { padding: 28px 24px; max-width: 900px; margin: 0 auto; }
+
+  /* Add form */
+  .add-form {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 24px; margin-bottom: 28px;
+  }
+  .form-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--muted); margin-bottom: 16px; }
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .form-field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+  .form-field label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input {
+    background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .add-btn {
+    background: var(--accent); border: none; border-radius: 8px; padding: 10px 24px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px;
+    cursor: pointer; color: #000; align-self: flex-end; transition: all 0.15s; white-space: nowrap;
+  }
+  .add-btn:hover { background: #f0b840; }
+
+  /* Category filter */
+  .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .cat-tab {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .cat-tab.active, .cat-tab:hover { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  /* Menu list */
+  .menu-list { display: flex; flex-direction: column; gap: 8px; }
+  .menu-row {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 18px; display: flex; align-items: center; gap: 14px;
+    transition: all 0.15s;
+  }
+  .menu-row.unavailable { opacity: 0.45; }
+  .menu-row-name { flex: 1; font-size: 15px; font-weight: 500; }
+  .menu-row-cat { font-size: 12px; color: var(--muted); width: 90px; }
+  .menu-row-price { font-size: 18px; font-weight: 700; color: var(--accent); width: 70px; text-align: right; }
+
+  .toggle-btn {
+    padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.12s;
+    background: transparent;
+  }
+  .available .toggle-btn { color: var(--green); border-color: var(--green); }
+  .unavailable .toggle-btn { color: var(--red); border-color: var(--red); }
+
+  .del-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.12s;
+  }
+  .del-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px;
+    color: var(--muted); margin-bottom: 14px;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="logo">Only <span>Dosa</span></div>
+    <div class="page-label" id="pageLabel">Menu Management</div>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn" id="langEn" onclick="setLanguage('en')">English</button>
+    <button class="lang-btn" id="langGu" onclick="setLanguage('gu')">ગુજરાતી</button>
+  </div>
+</header>
+
+<main>
+  <div class="add-form">
+    <div class="form-title" id="formTitle">Add New Item</div>
+    <div class="form-row">
+      <div class="form-field">
+        <label id="itemNameLabel">Item Name</label>
+        <input class="form-input" id="newName" placeholder="e.g. Cheese Dosa" />
+      </div>
+      <div class="form-field" style="max-width:120px">
+        <label id="priceLabel">Price (₹)</label>
+        <input class="form-input" id="newPrice" type="number" placeholder="120" />
+      </div>
+      <div class="form-field" style="max-width:150px">
+        <label id="categoryLabel">Category</label>
+        <input class="form-input" id="newCat" placeholder="Dosa" list="catList" />
+        <datalist id="catList"></datalist>
+      </div>
+      <button class="add-btn" id="addBtn" onclick="addItem()">ADD ITEM</button>
+    </div>
+  </div>
+
+  <div class="section-title" id="menuItemsLabel">Menu Items (<span id="itemCount">0</span>)</div>
+  <div class="cat-tabs" id="catTabs"></div>
+  <div class="menu-list" id="menuList"></div>
+</main>
+
+<script>
+  const LANG = {
+    en: {
+      pageLabel: 'Menu Management', formTitle: 'Add New Item', itemNameLabel: 'Item Name', priceLabel: 'Price (₹)', categoryLabel: 'Category',
+      addBtn: 'ADD ITEM', menuItemsLabel: 'Menu Items', all: 'All', available: 'AVAILABLE', unavailable: 'UNAVAILABLE',
+      enterNamePrice: 'Enter name and price', deleteConfirm: 'Delete',
+      placeholderName: 'e.g. Cheese Dosa', placeholderCategory: 'Dosa'
+    },
+    gu: {
+      pageLabel: 'મેનુ મેનેજમેન્ટ', formTitle: 'નવી આઇટમ ઉમેરો', itemNameLabel: 'આઇટમ નામ', priceLabel: 'કિંમત (₹)', categoryLabel: 'કેટેગરી',
+      addBtn: 'આઇટમ ઉમેરો', menuItemsLabel: 'મેનુ આઇટમ્સ', all: 'બધું', available: 'ઉપલબ્ધ', unavailable: 'અનુપલબ્ધ',
+      enterNamePrice: 'નામ અને કિંમત લખો', deleteConfirm: 'ડિલીટ કરવું',
+      placeholderName: 'ઉદાહરણ: ચીઝ ડોસા', placeholderCategory: 'ડોસા'
+    }
+  };
+
+  let lang = localStorage.getItem('pos_lang') || 'en';
+  function t(key) { return (LANG[lang] && LANG[lang][key]) || key; }
+  function categoryLabelText(cat) {
+    if (lang !== 'gu') return cat;
+    const map = { Dosa: 'ડોસા', Snacks: 'નાસ્તો', Drinks: 'પીણું', Rice: 'રાઇસ', Main: 'મેઇન', All: t('all') };
+    return map[cat] || cat;
+  }
+
+  let menu = [];
+  let activeCategory = 'All';
+
+  function setLanguage(nextLang) {
+    lang = nextLang;
+    localStorage.setItem('pos_lang', lang);
+    document.getElementById('langEn').classList.toggle('active', lang === 'en');
+    document.getElementById('langGu').classList.toggle('active', lang === 'gu');
+    applyLanguage();
+    renderCatTabs();
+    renderList();
+  }
+
+  function applyLanguage() {
+    ['pageLabel','formTitle','itemNameLabel','priceLabel','categoryLabel','addBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = t(id);
+    });
+    document.getElementById('menuItemsLabel').innerHTML = `${t('menuItemsLabel')} (<span id="itemCount">${menu.length}</span>)`;
+    document.getElementById('newName').placeholder = t('placeholderName');
+    document.getElementById('newCat').placeholder = t('placeholderCategory');
+  }
+
+  async function load() {
+    const res = await fetch('/api/menu');
+    menu = await res.json();
+    applyLanguage();
+    renderCatTabs();
+    renderList();
+  }
+
+  function renderCatTabs() {
+    const cats = ['All', ...new Set(menu.map(m => m.category))];
+    // Populate datalist
+    document.getElementById('catList').innerHTML = [...new Set(menu.map(m => m.category))]
+      .map(c => `<option value="${c}">`).join('');
+
+    document.getElementById('catTabs').innerHTML = cats.map(c =>
+      `<button class="cat-tab ${c === activeCategory ? 'active' : ''}" onclick="filterCat('${c}',this)">${categoryLabelText(c)}</button>`
+    ).join('');
+  }
+
+  function filterCat(cat, btn) {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderList();
+  }
+
+  function renderList() {
+    const filtered = activeCategory === 'All' ? menu : menu.filter(m => m.category === activeCategory);
+    document.getElementById('itemCount').textContent = menu.length;
+    document.getElementById('menuList').innerHTML = filtered.map(item => `
+      <div class="menu-row ${item.available ? 'available' : 'unavailable'}">
+        <div class="menu-row-name">${item.name}</div>
+        <div class="menu-row-cat">${categoryLabelText(item.category)}</div>
+        <div class="menu-row-price">₹${item.price}</div>
+        <button class="toggle-btn" onclick="toggleAvail(${item.id}, ${item.available})">
+          ${item.available ? t('available') : t('unavailable')}
+        </button>
+        <button class="del-btn" onclick="deleteItem(${item.id}, '${item.name}')">×</button>
+      </div>
+    `).join('');
+  }
+
+  async function addItem() {
+    const name = document.getElementById('newName').value.trim();
+    const price = parseFloat(document.getElementById('newPrice').value);
+    const category = document.getElementById('newCat').value.trim() || 'Main';
+
+    if (!name || !price) { alert(t('enterNamePrice')); return; }
+
+    await fetch('/api/menu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, price, category })
+    });
+
+    document.getElementById('newName').value = '';
+    document.getElementById('newPrice').value = '';
+    await load();
+  }
+
+  async function toggleAvail(id, current) {
+    await fetch(`/api/menu/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ available: current ? 0 : 1 })
+    });
+    await load();
+  }
+
+  async function deleteItem(id, name) {
+    if (!confirm(`${t('deleteConfirm')} "${name}"?`)) return;
+    await fetch(`/api/menu/${id}`, { method: 'DELETE' });
+    await load();
+  }
+
+  setLanguage(lang);
+  load();
+</script>
+</body>
+</html>
